@@ -1,7 +1,7 @@
 import type { PlayArchetypeKey } from "@/lib/archetypes/archetypes";
 import { getPatternsForArchetype, isPlayArchetypeKey } from "@/lib/archetypes/archetypes";
 import { inferArchetypeFromTags } from "@/lib/archetypes/tag-map";
-import { readArchetypeSpec, type ArchetypeDemoLabCard, type ArchetypeIntro, type ArchetypeValueNotes } from "@/lib/archetypes/spec";
+import { readArchetypeSpec, type ArchetypeDemoLabCard, type ArchetypeIntro, type ArchetypeValueNotes, type ArchetypeGameplaySpec } from "@/lib/archetypes/spec";
 import { listPlays, type ContentLocale } from "@/lib/content/plays";
 import { listFeatureSpecs } from "@/lib/features/spec";
 import { featureKeyByName, type FeatureKey } from "@/lib/features/features";
@@ -56,6 +56,8 @@ export type ArchetypePageModel = {
   designNotes: string[];
   /** 玩法价值三维；缺省 null 不渲染 */
   value: ArchetypeValueNotes | null;
+  /** gameplay 规则规格；缺省 null 不渲染 */
+  gameplaySpec: ArchetypeGameplaySpec | null;
   /** en 请求回退中文内容时标记 true（页面据此展示「暂未翻译」提示） */
   untranslated?: boolean;
 };
@@ -118,6 +120,7 @@ export async function getArchetypePageModel(
       concept: "",
       designNotes: [],
       value: null,
+      gameplaySpec: null,
     };
   }
   return {
@@ -146,6 +149,7 @@ export async function getArchetypePageModel(
     concept: spec.concept ?? "",
     designNotes: spec.designNotes ?? [],
     value: spec.value ?? null,
+    gameplaySpec: spec.gameplaySpec ?? null,
     untranslated: spec.untranslated,
   };
 }

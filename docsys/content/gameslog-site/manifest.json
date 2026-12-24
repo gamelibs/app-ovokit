@@ -1,0 +1,42 @@
+{
+  "product": "gameslog-site 项目手册",
+  "description": "gameslog 站点（玩法技术分享站）的项目级说明文档：定位全景、框架结构、代码架构、内容体系、写作规范与工程部署。视野全局，服务开发与运营者快速掌握站点全貌。单篇状态流转：未开始 → 编写中 → 完成。",
+  "groups": [
+    {
+      "name": "项目总览",
+      "docs": [
+        { "id": "overview", "title": "总览 · 站点定位、技术栈与全景", "file": "overview/overview.md", "status": "编写中" }
+      ]
+    },
+    {
+      "name": "架构与代码",
+      "docs": [
+        { "id": "arch-frontend", "title": "前端架构 · App Router、路由组与页面渲染", "file": "architecture/frontend.md", "status": "编写中" },
+        { "id": "arch-data-server", "title": "数据层与后端 · content 读取层与 Fastify 服务", "file": "architecture/data-and-server.md", "status": "编写中" }
+      ]
+    },
+    {
+      "name": "内容体系",
+      "docs": [
+        { "id": "content-model", "title": "内容数据模型 · 帖子、标签与 Demo 的存放和管理", "file": "content/model.md", "status": "编写中" },
+        { "id": "content-pipeline", "title": "内容生产与发布流程（ovo_system 生产线对接）", "file": "content/pipeline.md", "status": "编写中" }
+      ]
+    },
+    {
+      "name": "写作与风格",
+      "docs": [
+        { "id": "writing-post-spec", "title": "案例帖编写规范", "file": "writing/post-spec.md", "status": "编写中" },
+        { "id": "writing-style", "title": "手绘风格契约（设计令牌与禁项）", "file": "writing/style-contract.md", "status": "编写中" },
+        { "id": "writing-title", "title": "标题体系与文章质量框架", "file": "writing/title-framework.md", "status": "编写中" }
+      ]
+    },
+    {
+      "name": "工程与部署",
+      "docs": [
+        { "id": "eng-deploy", "title": "部署与运维 · deploy.sh / GH Actions / Docker / PM2", "file": "engineering/deploy.md", "status": "编写中" },
+        { "id": "eng-quality", "title": "质量保障 · typecheck / lint / smoke test / 统计与限流", "file": "engineering/quality.md", "status": "编写中" },
+        { "id": "eng-ledger", "title": "对外对接规范 · 接口契约与事件契约（唯一权威）", "file": "engineering/integration-ledger.md", "status": "编写中" }
+      ]
+    }
+  ]
+}

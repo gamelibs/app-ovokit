@@ -20,7 +20,7 @@
     "likes": 0
   },
   "finite-state-machine-for-combat": {
-    "views": 19,
+    "views": 20,
     "likes": 0
   },
   "match-3-retention-and-pacing": {
@@ -32,7 +32,7 @@
     "likes": 0
   },
   "merge-level-core-loop": {
-    "views": 6,
+    "views": 7,
     "likes": 0
   },
   "sliding-puzzle-3d-photo": {
@@ -132,11 +132,15 @@
     "likes": 0
   },
   "bubble-shooter-aim-and-chain-pop": {
-    "views": 2,
+    "views": 8,
     "likes": 0
   },
   "timing-window-reaction-lab": {
     "views": 1,
+    "likes": 0
+  },
+  "color-changed-particle-cool-loop": {
+    "views": 4,
     "likes": 0
   }
 }

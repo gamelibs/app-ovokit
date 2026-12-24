@@ -63,19 +63,22 @@ export default async function EmbedArchetypeDemoPage({
   searchParams,
 }: {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; rule?: string | string[]; lab?: string | string[] }>;
 }) {
   const [{ key }, sp] = await Promise.all([params, searchParams]);
   const lang = pickLang(sp.lang);
+  const rule = (Array.isArray(sp.rule) ? sp.rule[0] : sp.rule) || "";
+  const lab = (Array.isArray(sp.lab) ? sp.lab[0] : sp.lab) || "";
 
   // 原子静态 demo 优先：public/demos/atomic/<key>/ 存在时直接全屏 iframe。
   // 注意：该检查必须在 isPlayArchetypeKey 之前——merge-unit / turn-duel 等
   // 原子母型不在 playArchetypeKeys 里，但仍应可用静态 demo。
   if (await hasAtomicDemo(key)) {
+    const extra = `${rule ? `&rule=${encodeURIComponent(rule)}` : ""}${lab ? `&lab=${encodeURIComponent(lab)}` : ""}`;
     return (
       <main className="h-dvh w-full overflow-hidden bg-paper p-0">
         <iframe
-          src={`/demos/atomic/${key}/index.html?lang=${lang}`}
+          src={`/demos/atomic/${key}/index.html?lang=${lang}${extra}`}
           title={`${key} 原子母型 demo`}
           className="block h-full w-full border-0"
         />

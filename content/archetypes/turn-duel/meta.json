@@ -84,5 +84,50 @@
     "player": "回合博弈满足最原始的智力好胜心：没有手速借口，输赢全在脑子里——输了服气，赢了踏实。",
     "ecosystem": "回合制对抗是「对抗社交」的起源形态：规则即社交协议，一副棋就是一次不依赖网络的面对面连接；从棋类到卡牌对战，它始终是对抗性玩法的生态基石，也是 AI 对手设计最古老的试验田。",
     "transfer": "学会回合博弈，就学会了「离散决策点」设计——行动权、合法性、裁决收束，这套骨架直接延伸到战棋、卡牌构筑乃至异步社交对战。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "行动 → 校验合法性 → 更新局面 → 判定胜负/平局 → 若未决则切换行动方 → 进入下一回合",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（胜负/平局）"
+    ],
+    "requiredModules": [
+      "core/board-turn",
+      "core/board-ai",
+      "common-ui"
+    ],
+    "dataModel": [
+      "board",
+      "currentPlayer",
+      "turnCount",
+      "winner",
+      "isDraw"
+    ],
+    "viewStructure": [
+      "棋盘",
+      "当前行动方提示",
+      "结果结算",
+      "悔棋/重开"
+    ],
+    "executionFlow": [
+      "玩家行动",
+      "合法性校验",
+      "更新局面",
+      "胜负/平局判定",
+      "未决则切换行动方进入下一回合"
+    ],
+    "moduleWiring": "common-ui（落子）→ core/board-turn（校验/胜负）→ core/board-ai（AI 应手）→ core/audio → 视图更新",
+    "validationFocus": [
+      "行动权切换",
+      "非法操作拦截",
+      "胜负判定",
+      "AI 应手"
+    ]
   }
 }

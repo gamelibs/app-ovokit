@@ -38,19 +38,22 @@ export default async function EmbedPatternDemoPage({
   searchParams,
 }: {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; rule?: string | string[]; lab?: string | string[] }>;
 }) {
   const [{ key }, sp] = await Promise.all([params, searchParams]);
   const lang = pickLang(sp.lang);
+  const rule = (Array.isArray(sp.rule) ? sp.rule[0] : sp.rule) || "";
+  const lab = (Array.isArray(sp.lab) ? sp.lab[0] : sp.lab) || "";
   if (!isCorePatternKey(key)) notFound();
 
   // 真原子 demo 优先（替换旧服务端文本仪表盘）
   const atomicDir = await atomicDemoDir(key);
   if (atomicDir) {
+    const extra = `${rule ? `&rule=${encodeURIComponent(rule)}` : ""}${lab ? `&lab=${encodeURIComponent(lab)}` : ""}`;
     return (
       <main className="h-dvh w-full overflow-hidden bg-paper p-0">
         <iframe
-          src={`/demos/atomic/${atomicDir}/index.html?lang=${lang}`}
+          src={`/demos/atomic/${atomicDir}/index.html?lang=${lang}${extra}`}
           title={`${key} 核心循环 demo`}
           className="block h-full w-full border-0"
         />

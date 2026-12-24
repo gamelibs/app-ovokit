@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { MOD_COOKIE, isModeratorCookieValue } from "@/lib/mod/auth";
+import { emitSiteEvent } from "@/lib/site-events";
 import type { PlayMeta } from "@/lib/content/plays";
 
 type CreatePayload = {
@@ -246,6 +247,14 @@ export async function POST(req: Request) {
   if (typeof body.articleMdx === "string") {
     await fs.writeFile(articlePath, body.articleMdx, "utf8");
   }
+
+  // v1.3 站点对接契约：回写内容生产线编排端（fire-and-forget，不阻断）
+  emitSiteEvent(exists ? "post.updated" : "post.created", meta.slug, {
+    slug: meta.slug,
+    title: meta.title,
+    url: `/play/${meta.slug}`,
+    published: normalized.published,
+  });
 
   return NextResponse.json({ ok: true, slug: meta.slug });
 }

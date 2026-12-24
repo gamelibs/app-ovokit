@@ -83,5 +83,50 @@
     "player": "时机玩法贩卖的是「掌控感」本身：判定窗口把熟练度量化成毫秒，玩家能清楚看见自己从手忙脚乱到指哪打哪的全过程。Perfect 弹出的瞬间，节奏与神经同步的满足感是其它反馈难以替代的。",
     "ecosystem": "音游与节奏品类拥有最稳的核心玩家社群：内容可以按曲目持续扩卖，判定手感是别人抄不走的护城河。",
     "transfer": "学会时机，就学会了「手感工程学」——判定窗口、反馈延迟、音画同步的毫秒级调校，是格斗、射击乃至点击玩法都离不开的基本功。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入 → 计算与节拍时间戳差值 → 判定等级 → 触发反馈 → 更新连击/难度 → 生成下一个窗口",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（曲目结束/失败）"
+    ],
+    "requiredModules": [
+      "core/timing（待建）",
+      "core/audio",
+      "common-ui"
+    ],
+    "dataModel": [
+      "bpm",
+      "beatQueue",
+      "hitWindows",
+      "combo",
+      "accuracy"
+    ],
+    "viewStructure": [
+      "节拍轨道",
+      "判定线",
+      "连击/准确率 HUD",
+      "评级结算"
+    ],
+    "executionFlow": [
+      "节拍输入",
+      "计算与节拍差值",
+      "判定等级（Perfect/Good/Miss）",
+      "更新连击与准确率",
+      "生成下一节拍窗口"
+    ],
+    "moduleWiring": "common-ui（输入）→ core/timing（窗口/判定）→ core/audio → 视图更新",
+    "validationFocus": [
+      "时间窗口精确",
+      "判定等级正确",
+      "连击计算",
+      "节奏同步"
+    ]
   }
 }

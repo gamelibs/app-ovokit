@@ -54,3 +54,6 @@ data/ovo-analytics.sqlite-*
 # deploy meta (deploy.sh 写入，不入 git)
 .deploy-meta
 tmp/
+
+# docsys 帮助系统构建产物（源文件在 docsys/content/，构建用 node docsys/framework/render.mjs）
+docsys/dist/

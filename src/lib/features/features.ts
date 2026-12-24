@@ -54,6 +54,20 @@ export type FeatureMeta = {
   combos: FeatureCombo[];
   advancedWarnings: string[];
   advancedAlgoRefs: string[];
+  /** 作用机制：特征如何改变玩法（而非只定义是什么） */
+  mechanism?: string;
+  /** 对核心循环的影响 */
+  loopImpact?: string;
+  /** 关联母型与核心循环 */
+  relatedArchetypes?: string[];
+  relatedPatterns?: string[];
+  /** 不适用场景与常见误用 */
+  notSuitableFor?: string;
+  commonMistakes?: string[];
+  /** 特征嵌入核心循环的执行步骤 */
+  executionFlow?: string[];
+  /** 基于关联母型 demo 的实验指导 */
+  demoLab?: Array<{ title: string; action: string; observe: string }>;
 };
 
 export const fallbackFeatures: FeatureMeta[] = [

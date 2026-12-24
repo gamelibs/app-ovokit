@@ -1,11 +1,13 @@
 # GamesLog 项目状态（原 OVOFORGE）
 
-> 最后更新：2026-10-12
+> 最后更新：2026-11-08
 > 更新者：Kimi Code CLI
 
 ---
 
 ## 当前阶段
+
+**母型 gameplay 规则规格入库（2026-11-08）**：按 ovo_system 骨架约定 v1.1，14 个母型 `content/archetypes/*/meta.json` 新增 `gameplaySpec` 字段（coreLoop/states/coreTransitions/requiredModules/dataModel/viewStructure/executionFlow/moduleWiring/validationFocus），纯增量不破坏原内容。目的：把状态壳与玩法核分开，让母型文章讲清 gameplay 规则执行结构，为 demo 与创作中心分析映射提供信息契约。详见 `memory/daily/2026-11-08.md`。
 
 **OVO 站点访问统计 · P2 采集端增强落地（2026-10-12 追加）**：SDK 升 v1.1（`data-ovo-game-slug` 固定 slug，regex 保留给详情页路由）逐字节同步；plays 页 `game_start` 埋点落地——详情页无显式「开始」控件（demo iframe 自动加载），实际接线点 = v2 静态导出包的 `previewReady` postMessage + 同源轮询 `__OVO_EVENTS/__OVO_DATA` 兜底（SSR hydration 竞态：消息可能在 React effect 挂载前发出），sessionStorage `ovo_gs_<slug>` 会话去重（两口径 whichever 先）；Playwright 真实链路（标准 UA）验证 game_start 落库 + 二次加载去重 + page_view regex 提取全过，验证行已清、`plays-views.json` 已还原。GA/CF/plays-views 未动。未提交 git。生产生效需 `pnpm release`。详见 `memory/daily/2026-10-12.md`。
 
@@ -67,6 +69,77 @@
 10. **Docker 化部署准备**：✅ 已新增 `Dockerfile`、`docker-compose.yml`、`.dockerignore` 与 `doc/docker-deployment.md`。
 
 **下一步**：P1 体验优化（`<img>` 迁移 `next/image`、搜索高亮、联系表单通知等）。
+
+## 本轮更新（2026-11-02）
+
+- **站点对接契约 v1.6 落地（本仓 = 站点执行端）**：
+  - 新增 `src/lib/site-events.ts`：`emitSiteEvent` 经 HTTPS webhook 向 ovo_system 内容生产线回写 mod 操作事件（HMAC-SHA256 签名，fire-and-forget 不阻断）。
+  - 触发点三处：`api/mod/plays`（创建/覆盖 → post.created/updated）、`api/mod/plays/publish`（published/unpublished）、`api/mod/plays/delete`（deleted）。
+  - `mod/edit/[slug]` 支持 `?from=` 回跳（校验 http(s)，渲染「返回内容生产 →」），承接 ovo_system 编排端的「站点编辑」委派深链。
+  - 配置：`.env.example` 新增 `OVO_PIPELINE_EVENTS_URL/_SECRET/_SOURCE` 三节（任一缺省 = 推送关闭）；`.env.local` 需用户手工配置。
+  - 文档：`doc/站点内容生产线说明.md` 补 §15 存档副本；docsys 手册《内容生产与发布流程》补事件回写条目。
+  - 验证：`tsc --noEmit` 通过；站点 lib 实推事件到本地 ovo_system 端点成功（草稿自动创建，渠道默认 gameslog-main）；lint 48 错误为存量（scripts/与部分组件历史遗留），本次触及文件零新增。
+
+
+- **接入对账单立账（站点侧唯一真相源）**：
+  - 机读版 `doc/integration-ledger.v1.json`（v1.0.0）：身份、事件契约（信封/签名/幂等/配置）、状态账、生命周期台账（创建→发布 8 项操作，5 项已接 3 项待接 v1.1）、对外接口面（写 5 + 委派 4 + 读缺口）、对齐规则（改账先站点后编排端）。
+  - 人读版：docsys 手册《对外接入对账单 · 事件与接口契约》（工程与部署组第 3 篇，全册 10 篇编写中，8716 字）。
+  - 两账对齐已核实：site-events.ts 三触发点 payload 与对账单逐条一致；ovo_system 侧白名单/能力/密钥与对账单一致；签名测试向量经 ovo_system 侧实算复核一致。
+  - **升级为完整对接规范 v1.0**（应所有者要求补实质性契约）：docsys 篇《对外对接规范》重写为唯一权威全文——鉴权总约（mod cookie 机制+login 接口）、写接口 ×3 字段级契约（Content-Type/payload 字段表/尺寸限制/错误码/边界语义）、委派深链契约、事件契约（信封/五事件触发条件表/签名算法+可复算测试向量/at-most-once 与乱序语义/接收端转换表）、错误码统一表、端到端示例流水、对接自测清单 6 项、版本演进规则。机读 JSON 升索引（加 spec 指针+错误码+测试向量），doc/integration-spec.v1.md 为指针文件（防双份漂移）。
+  - 待接（v1.1）：cover.regenerated、post.imported、pillar.upserted；读接口缺口（GET /api/mod/plays 列表）评估。
+
+
+- **渠道模型修正 v1.7 对接说明（ovo_system 侧实施）**：
+  - 内容生产线渠道语义修正：渠道 = 站点（唯一），多语言 = 帖子属性。gameslog-main 声明 locales 物化映射（zh-CN→content/plays、en→content/plays-en）；gameslog-en 渠道作废（本仓无感，仅 ovo_system 编排层变化）。
+  - 发布一次跑全语言：主语言恒发；en 有 fresh 译文则更新 plays-en，缺/stale 则跳过不阻断。下线时全语言目录一并清除。
+  - 本站内容文件与目录结构不变；历史英文镜像（plays-en 40 篇）不受影响。
+
+
+- **标题体系与文章质量框架落地（docsys 第 11 篇）**：
+  - 新写 `docsys/content/gameslog-site/writing/title-framework.md`：规则作用意义（差异化定位/标题=流量入口/问题式标题=质量约束器/七段结构=生产流水线/栏目=内容资产）+ 现状诊断 + 标题三段结构 + 七类句式 + 15 个优先选题 + 七段文章框架 + 发布前 5 项检查 + 三栏目与内容比例（40/35/25）。
+  - ovo_system 内容生产「新建帖子」对话框标题栏新增「命名指南」帮助弹层（结构公式/好坏对比/句式表/七段结构/检查清单），写稿时点开即查。
+  - 验证：vue-tsc 通过；弹层截图确认全节渲染；手册构建 11 篇通过。
+  - v1.1 增补：slug 命名规则与作用意义（§3.1）——slug=全链路对账主键/URL/SEO/发布后冻结纪律；格式硬约束 ^[a-z0-9]+(?:-[a-z0-9]+)*��结构建议「玩法核心词-机制关键词」；中文标题人工起英文 slug（优先母型标准词）；禁止 game-1/test/untitled。ovo_system 命名指南弹层同步加 slug 小节。
+
+
+- **命名建议 skill 对接（ovo_system 侧实施）**：
+  - 内容生产「新建帖子」slug 栏新增「AI 参考」：本地模型按手册命名规则（标题三段结构 + slug kebab 规则，规则全文见本站 docsys《标题体系与文章质量框架》§3/§3.1）生成 2-3 组参考（标题+slug+理由），一键填入。
+  - 生成逻辑定义在 ovo_system `services/content-pipeline/skills/naming-suggest.ts`（skill 模板三要素：manifest/prompt/run，可复制扩展同类能力）；模型离线时诚实报错不编造。
+
+
+- **oMLX 状态诚实化对接（ovo_system 侧实施）**：
+  - 根因修复：aide 探测 oMLX 的代码回退默认地址曾是 forge-studio 远程机，探测远程即误报「本地模型在线」；已改回本机 127.0.0.1:1888。
+  - 智能体管理页新增「本地模型（oMLX）」状态卡：在线/离线标签 + 可用模型名 + 探测/启动按钮；本地 AI 能力可用性从此一目了然。
+  - 伴生助手语义修正：ovoAide 的「在线」不再探测自身端口（无意义），改为显示「本地模型已连接/未连接」；成员表列名改「连接状态」。
+
+## 本轮更新（2026-11-01）
+
+- **docsys 帮助系统落地**：自 ovo_system 拷入 docsys 框架（`docsys/framework/`，零依赖；用法见 `docsys/GUIDE.md`），不动站点任何数据资源。建立产品册 `docsys/content/gameslog-site/manifest.json`（Diätaxis 四分法：教程 1 / 操作 2 / 参考 3 / 解释 2，共 8 篇）。
+- **首篇成形**：《参考 · 案例帖编写规范》（`reference/post-spec.md`，890 字，状态「编写中」），覆盖案例帖定位、PlayMeta 字段口径、五段正文结构、手绘风格硬约束、质量线与常见反例。**经站点所有者查验通过后，才续建其余 7 篇**。
+- 构建/预览：`node docsys/framework/render.mjs`（输出 `docsys/dist/`，已入 .gitignore）；`node docsys/framework/serve.mjs 8892`（8891 被 ovo_system 占用）。产物仅静态 HTML，不影响 Next.js 站点本体。
+- 验证：`render.mjs` 构建通过（0/8 完成，符合预期——编写中不计完成）；serve 三路由（首页/册首页/首篇）均 200；playwright 截图确认侧栏目录与正文渲染正常。
+
+## 本轮更新（2026-11-01）
+
+- **手册重构为项目级说明文档**（应站点所有者要求）：
+  - 删除 Diátaxis 框架痕迹：manifest 去四分法重组；`docsys/framework/render.mjs`（本仓副本）移除 standard 字段显示与「GB/T 8567」品牌（页脚/首页/文档页/根索引共 6 处）。
+  - 新册结构 5 组 9 篇：项目总览（1）/ 架构与代码（2）/ 内容体系（2）/ 写作与风格（2）/ 工程与部署（2）。
+  - 新写 3 篇（编写中）：《总览 · 站点定位、技术栈与全景》《前端架构 · App Router、路由组与页面渲染》《数据层与后端 · content 读取层与 Fastify 服务》——内容基于实仓核实（package.json/src/app/server/content 逐项查读）。
+  - 《案例帖编写规范》迁移至 `writing/post-spec.md`（已查验，不变）。
+- 验证：构建通过（0/9 完成，4 进行中，3438 字）；`grep` 确认 dist/content 显示层无 Diátaxis/GB/T 残留；playwright 截图确认新册目录与正文渲染正常。预览仍在 8892。
+- **手册其余 5 篇（内容模型/生产线/风格契约/部署/质量保障）未开始**，待所有者对新结构与 3 篇新文档查验后排期。
+
+- **《内容数据模型》篇落地**（2026-11-02，应站点所有者要求补「帖子/标签/Demo 存放与管理」详细说明）：
+  - 新写 `docsys/content/gameslog-site/content/model.md`（资产地图 / PlayMeta 逐字段表对齐 plays.ts:49-83 / 标签词表与 LEGACY 映射 / Demo 三层寻址 atomic·server·platform / 版主与脚本管理面 / 改动守则）。
+  - 同步修正《案例帖编写规范》§2 字段口径与实仓对齐（修正此前依契约推测的偏差：cover 为 webp 资产对象、stats 是 views/likes 计数、tags 存 zh 显示名、语言回退链 ja→en→zh）。
+  - 验证：构建通过（0/9 完成，5 进行中，约 5200 字）；截图确认渲染。
+
+- **手册其余 4 篇补齐**（2026-11-02 第二轮，至此 9/9 篇全部「编写中」、8003 字）：
+  - 《内容生产与发布流程》：生产线职责边界（本仓是哑的）、ContentPack 契约、gameslog-mdx-adapter 发布通路、ChannelProfile、站点侧三个配合点、手动兜底路径。
+  - 《手绘风格契约》：五条强制通道、设计令牌表、字体/SVG 契约、禁项与验收清单、三条已决策项（依据 doc/手绘风格契约.md 权威原文；封面 webp 资产例外已注明）。
+  - 《部署与运维》：双进程拓扑（13100 web / 14100 algo）、产物分支部署日常链路、deploy.sh 子命令与排障对位、分支防呆、CF 缓存、GH Actions 断点现状、Docker/Compose 与环境变量分层。
+  - 《质量保障》：typecheck/lint/smoke 三道防线（smoke 四断言机制）、风格契约 ESLint 机检层、运行期防护（IP 限流、HMAC mod 鉴权、统计一致性、hydration 安全约定）、发布门禁顺序。
+  - 验证：构建通过；fullPage 截图确认 5 组 9 篇全部呈现。
 
 ## 本轮更新（2026-06-23）
 

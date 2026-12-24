@@ -1,0 +1,14 @@
+
+> app-gameslog@0.1.0 dev /Users/zhanghongqin/ovo/gameslog-site
+> next dev --webpack
+
+▲ Next.js 16.1.1 (webpack)
+- Local:         http://localhost:19601
+- Network:       http://192.168.0.4:19601
+- Environments: .env.local
+
+✓ Starting...
+⨯ Unable to acquire lock at /Users/zhanghongqin/ovo/gameslog-site/.next/dev/lock, is another instance of next dev running?
+  Suggestion: If you intended to restart next dev, terminate the other process, and then try again.
+[?25h
+ ELIFECYCLE  Command failed with exit code 1.

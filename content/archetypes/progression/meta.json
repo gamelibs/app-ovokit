@@ -82,5 +82,51 @@
     "player": "成长玩法给玩家「时间是值得的」的确定感：哪怕输了也在变强，每一局都不白费。",
     "ecosystem": "局外成长是留存经济学的核心引擎：失败保底让挫败不流失，里程碑解锁把内容消耗摊平成长期目标，数值曲线与体力经济直接决定一款长线游戏的 LTV 天花板——Roguelike 与放置品类的商业奇迹，多半建立在这套结构上。",
     "transfer": "学会成长设计，就学会了「把玩家时间资产化」的手艺：成本曲线、保底补偿、阈值解锁，这套结构可以平移到任何需要留存的系统——从战斗通行证到学习 App。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入（行动）→ 反馈（获得资源）→ 决策（如何分配）→ 状态变化（升级/解锁）→ 新能力 → 新输入",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result?"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（阶段目标达成）"
+    ],
+    "requiredModules": [
+      "core/interaction-progress",
+      "common-ui",
+      "core/audio"
+    ],
+    "dataModel": [
+      "level",
+      "currency",
+      "upgradeCost",
+      "unlocked",
+      "rate"
+    ],
+    "viewStructure": [
+      "数值面板",
+      "升级按钮",
+      "解锁列表",
+      "成长曲线"
+    ],
+    "executionFlow": [
+      "行动/点击",
+      "获得资源",
+      "选择升级/解锁",
+      "资源是否足够判定",
+      "扣除并升级",
+      "更新能力与产出"
+    ],
+    "moduleWiring": "common-ui（行动/升级）→ core/interaction-progress（资源/成长）→ core/audio → 视图更新",
+    "validationFocus": [
+      "资源数值",
+      "升级成本",
+      "解锁条件",
+      "成长反馈"
+    ]
   }
 }

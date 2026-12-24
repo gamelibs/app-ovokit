@@ -86,5 +86,52 @@
     "player": "战斗满足「读懂对手」的深层快感：前摇、硬直、资源交换构成的博弈，让每一次胜利都像一次智力取证——你知道自己赢在哪。",
     "ecosystem": "对抗深度是动作品类的根基生态位：从横版过关到格斗电竞，战斗系统是内容生命力最长的载体——一套好战斗能被玩家研究数年，而研究本身就是社区与流量。",
     "transfer": "学会战斗对抗，就学会了「可读博弈」的设计：窗口、资源、读招三件套，在射击、卡牌、自走棋里以不同形态反复出现。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入（技能选择）→ 判定（命中/反制）→ 反馈（伤害/硬直）→ 资源变化（冷却/体力）→ 新窗口 → 新输入",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（胜负）"
+    ],
+    "requiredModules": [
+      "core/physics-game 或 core/combat（待建）",
+      "core/audio",
+      "common-ui"
+    ],
+    "dataModel": [
+      "health",
+      "stamina",
+      "skillCooldown",
+      "hitRate",
+      "damage"
+    ],
+    "viewStructure": [
+      "角色/对手",
+      "技能栏",
+      "血条",
+      "伤害飘字",
+      "胜负结算"
+    ],
+    "executionFlow": [
+      "选择技能",
+      "冷却/体力判定",
+      "执行技能",
+      "命中/反制判定",
+      "伤害/硬直反馈",
+      "更新冷却与体力"
+    ],
+    "moduleWiring": "common-ui（技能）→ core/combat/physics-game（命中/伤害）→ core/audio → 视图更新",
+    "validationFocus": [
+      "命中判定",
+      "伤害数值",
+      "技能冷却",
+      "胜负条件"
+    ]
   }
 }

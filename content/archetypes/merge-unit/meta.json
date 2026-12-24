@@ -84,5 +84,49 @@
     "player": "合成满足「收集+变强」的双重本能：低级单位是看得见的积蓄，合并瞬间是确定的升级——目标链永远清晰，「下一级」永远在招手。",
     "ecosystem": "合成是休闲品类的留存与变现双优生：目标链天然支撑内容扩展（新等级即新内容），满格压力与体力/加速道具无缝衔接激励变现；从 Merge Dragons 到合成大西瓜，这条循环反复被验证。",
     "transfer": "学会合成，就学会了「指数牵引曲线」的设计——产出递增、上限截断、投喂节奏，这套数值结构在放置、卡牌养成里同样成立。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入（放置/拖动）→ 判定（是否可合并）→ 反馈（合成升级）→ 状态变化（产出提升/空格释放）→ 新局面 → 新输入",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result?"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（目标达成/失败）"
+    ],
+    "requiredModules": [
+      "core/merge",
+      "core/audio",
+      "common-ui"
+    ],
+    "dataModel": [
+      "units（单位网格）",
+      "level",
+      "currency",
+      "productionRate"
+    ],
+    "viewStructure": [
+      "合成网格",
+      "资源栏",
+      "单位信息",
+      "升级提示"
+    ],
+    "executionFlow": [
+      "拖动单位到另一格",
+      "判定同级且可合并",
+      "合并为等级+1",
+      "更新产出与资源",
+      "满足条件则解锁新单位"
+    ],
+    "moduleWiring": "common-ui（拖拽）→ core/merge（合并/产出/解锁）→ core/audio → 视图更新",
+    "validationFocus": [
+      "合并合法性",
+      "产出数值正确",
+      "满格处理",
+      "解锁条件"
+    ]
   }
 }

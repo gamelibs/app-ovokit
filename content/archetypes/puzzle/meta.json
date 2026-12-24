@@ -83,5 +83,50 @@
     "player": "解谜售卖的是「顿悟时刻」：信息被刻意藏起一角，玩家用自己的推理把它补全——这份「是我想到的」的成就感，无法靠运气获得，也因此格外珍贵。卡关的折磨与顿悟的狂喜被设计师精确配比，构成独一无二的智力快感。",
     "ecosystem": "解谜是口碑驱动的长尾品类：开发成本可控、内容生产即关卡设计，一个小团队靠精妙关卡就能立住品牌（《纪念碑谷》《Baba Is You》）。",
     "transfer": "学会解谜，就学会了「信息披露的节奏」——藏什么、何时给提示、怎么让玩家自己走到答案，这套功夫在教学设计、叙事引导、甚至新手引导里都通用。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入→判定→反馈→状态变化→新输入",
+    "states": [
+      "boot",
+      "menu",
+      "level_select?",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（解出/失败）"
+    ],
+    "requiredModules": [
+      "core/interaction-progress 或 core/sort-puzzle",
+      "core/audio",
+      "common-ui"
+    ],
+    "dataModel": [
+      "puzzleState",
+      "moveCount",
+      "target",
+      "hintsUsed"
+    ],
+    "viewStructure": [
+      "谜题区",
+      "操作区",
+      "目标说明",
+      "步数/提示 HUD"
+    ],
+    "executionFlow": [
+      "玩家操作",
+      "操作合法性判定",
+      "更新谜题状态",
+      "目标达成判定",
+      "过关或继续"
+    ],
+    "moduleWiring": "common-ui（操作）→ core/interaction-progress/sort-puzzle（状态/目标）→ core/audio → 视图更新",
+    "validationFocus": [
+      "目标判定",
+      "操作限制",
+      "撤销正确性",
+      "关卡递进"
+    ]
   }
 }

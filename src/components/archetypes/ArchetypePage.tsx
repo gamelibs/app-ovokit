@@ -200,6 +200,7 @@ export function ArchetypePage({
         {[
           { id: "demo", label: t("navDemo") },
           { id: "breakdown", label: t("navBreakdown") },
+          ...(model.gameplaySpec ? [{ id: "gameplay-spec", label: t("navGameplaySpec") }] : []),
           { id: "combos", label: t("navCombos") },
           { id: "advanced", label: t("navAdvanced") },
           ...(model.relatedPlays.length > 0 ? [{ id: "cases", label: t("navCases") }] : []),
@@ -218,46 +219,16 @@ export function ArchetypePage({
         id="demo"
         title={`② ${t("demoInstant")}`}
       >
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
-          {/* 左：可玩 demo */}
-          <div className="overflow-hidden sketch-border bg-paper sketch-shadow-sm p-3">
-            <DemoEmbed
-            title={`${model.title} Demo`}
-            src={getDemoSrc("archetype", model.key) ?? ""}
-            controls="toolbar"
-            showRestart
-            restartStrategy="postMessage"
-            orientation="portrait"
-          />
-          </div>
-          {/* 右：规则说明 + demo 实验指导 */}
-          <div className="grid content-start gap-3">
-            <div className="sketch-border bg-paper sketch-shadow-sm-warm p-3 text-sm text-ink-light">
-              <div className="text-xs font-semibold text-ink-muted font-kalam">{t("ruleHint")}</div>
-              <div className="mt-1 font-medium">{model.demoRuleHint}</div>
-            </div>
-            {model.demoLab.length > 0 && (
-              <div className="sketch-border bg-paper sketch-shadow-sm-warm p-3 text-sm">
-                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("demoLab")}</div>
-                <div className="mt-2 grid gap-2">
-                  {model.demoLab.map((lab) => (
-                    <div key={lab.title} className="rounded-lg sketch-border bg-paper-warm/60 p-2.5">
-                      <div className="font-semibold text-ink">{lab.title}</div>
-                      <div className="mt-0.5 text-xs text-ink-light">
-                        <span className="font-semibold text-ink">{t("demoLabAction")}</span>
-                        {lab.action}
-                      </div>
-                      <div className="mt-0.5 text-xs text-ink-light">
-                        <span className="font-semibold text-ink">{t("demoLabObserve")}</span>
-                        {lab.observe}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <DemoEmbed
+          title={`${model.title} Demo`}
+          src={getDemoSrc("archetype", model.key) ?? ""}
+          controls="none"
+          showRestart={false}
+          restartStrategy="postMessage"
+          orientation="portrait"
+          ruleHint={model.demoRuleHint}
+          demoLab={model.demoLab}
+        />
       </SectionShell>
 
       <SectionShell id="breakdown" title={`③ ${t("breakdownArchetype")}`}>
@@ -304,7 +275,53 @@ export function ArchetypePage({
         </div>
       </SectionShell>
 
-      <SectionShell id="combos" title={`④ ${t("combosVariants")}`}>
+      {model.gameplaySpec ? (
+        <SectionShell id="gameplay-spec" title={`④ ${t("gameplaySpecTitle")}`}>
+          <div className="grid gap-3 text-sm text-ink-light">
+            <div className="sketch-border bg-paper-warm/60 p-3">
+              <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayCoreLoop")}</div>
+              <p className="mt-1 leading-relaxed">{model.gameplaySpec.coreLoop}</p>
+            </div>
+            <div className="sketch-border bg-paper p-3">
+              <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayExecutionFlow")}</div>
+              <ol className="mt-2 grid gap-2">
+                {model.gameplaySpec.executionFlow.map((step, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-highlight-green/25 text-xs font-semibold text-ink">{i + 1}</span>
+                    <span className="leading-relaxed">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="sketch-border bg-paper p-3">
+              <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayModuleWiring")}</div>
+              <p className="mt-1 font-mono text-xs leading-relaxed">{model.gameplaySpec.moduleWiring}</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayDataModel")}</div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {model.gameplaySpec.dataModel.map((x) => <span key={x} className="rounded-full bg-highlight-green/15 px-2 py-0.5 text-xs">{x}</span>)}
+                </div>
+              </div>
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayViewStructure")}</div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {model.gameplaySpec.viewStructure.map((x) => <span key={x} className="rounded-full bg-highlight-green/15 px-2 py-0.5 text-xs">{x}</span>)}
+                </div>
+              </div>
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayValidationFocus")}</div>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs">
+                  {model.gameplaySpec.validationFocus.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </SectionShell>
+      ) : null}
+
+      <SectionShell id="combos" title={`⑤ ${t("combosVariants")}`}>
         <div className="grid gap-3 lg:grid-cols-3">
           {model.combos.map((c) => (
             <div key={c.formula} className="sketch-border bg-paper sketch-shadow-sm p-3 text-sm">
@@ -323,7 +340,7 @@ export function ArchetypePage({
       <section id="advanced" className="scroll-mt-24 sketch-card p-4 shadow-sm">
         <details className="group">
           <summary className="cursor-pointer list-none text-base font-semibold text-ink font-kalam">
-            ⑤ {t("advancedAlgo")}
+            ⑥ {t("advancedAlgo")}
             <span className="ml-2 text-xs font-semibold text-ink-muted group-open:hidden font-kalam">{t("clickExpand")}</span>
           </summary>
           <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_minmax(280px,34%)] lg:items-start">
@@ -356,7 +373,7 @@ export function ArchetypePage({
       </section>
 
       {model.relatedPlays.length > 0 && (
-        <SectionShell id="cases" title={`⑥ ${t("relatedCases")}`}>
+        <SectionShell id="cases" title={`⑦ ${t("relatedCases")}`}>
           <div className="grid gap-3 lg:grid-cols-3">
             {model.relatedPlays.map((p) => (
               <Link

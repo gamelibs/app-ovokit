@@ -1,0 +1,40 @@
+{
+  "slug": "color-changed-particle-cool-loop",
+  "title": "Color-Changed-Particle-Cool-Loop",
+  "subtitle": "深入解析《Master Blender》七彩倒水解谜游戏的技术实现。基于 Cocos Creator 3.8.2 引擎，本文拆解了从 boot 到 result 的 6 大核心状态机流转，分析了 water-pour 私有玩法模型的创新构建，以及 common-ui 与 core/audio 模块的高效复用策略。通过具体数据键与规则引用，展示如何以 18 条规则驱动完整的单局循环，为休闲解谜类游戏开发提供参考。",
+  "archetype": "puzzle",
+  "tags": [
+    "解谜"
+  ],
+  "lang": "zh-CN",
+  "difficulty": "入门",
+  "techStack": [],
+  "corePoints": [],
+  "stats": {
+    "views": 0,
+    "likes": 0
+  },
+  "breakdown": [
+    {
+      "title": "同色倾倒与合并机制",
+      "bullets": [
+        "点击源杯再点目标杯，仅同色或空杯可倒",
+        "倒满一杯即消除并腾空，连锁制造爽点"
+      ]
+    },
+    {
+      "title": "四道具的难度调节系统",
+      "bullets": [
+        "注满/移除/刷新/打乱分别对应补位、清障、重排与破局",
+        "道具把\"卡死局\"转化为选择题，是关卡节奏的核心阀门"
+      ]
+    }
+  ],
+  "codeSnippets": [],
+  "published": true,
+  "demo": {
+    "gameId": "upload_job_1792673133222_48eie8",
+    "demoId": "cp_1793147344705"
+  },
+  "pattern": "spatial"
+}

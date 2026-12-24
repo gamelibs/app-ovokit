@@ -65,6 +65,16 @@ export type CorePatternMeta = {
   advancedWarnings: string[];
   /** 相关算法/技术参考 */
   advancedAlgoRefs: string[];
+  /** demo 实验指导（注入 demo 右侧「测试」页签）；缺省不渲染 */
+  demoLab?: Array<{ title: string; action: string; observe: string }>;
+  /** 核心循环执行规格（执行流/模块/数据/视图/验证重点）；缺省不渲染 */
+  gameplaySpec?: {
+    executionFlow: string[];
+    moduleWiring: string;
+    dataModel: string[];
+    viewStructure: string[];
+    validationFocus: string[];
+  };
 };
 
 /**

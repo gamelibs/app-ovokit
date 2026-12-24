@@ -22,6 +22,9 @@ type Props = {
   orientation?: "portrait" | "landscape";
   /** 加载占位图标（缺省从 src 同目录推导 icon.svg） */
   iconSrc?: string;
+  /** 规则提示与实验指导：注入 demo 右侧页签（规则/实验），不再占用文章侧栏 */
+  ruleHint?: string;
+  demoLab?: Array<{ title: string; action: string; observe: string }>;
 };
 
 export function DemoEmbed({
@@ -38,6 +41,8 @@ export function DemoEmbed({
   restartStrategy = "postMessage",
   orientation = "landscape",
   iconSrc,
+  ruleHint,
+  demoLab,
 }: Props) {
   const t = useTranslations("play");
   const locale = useLocale();
@@ -85,8 +90,10 @@ export function DemoEmbed({
     let out = src;
     out += (out.includes("?") ? "&" : "?") + `lang=${lang}`;
     if (restartStrategy === "reload") out += `&r=${reloadToken}`;
+    if (ruleHint) out += `&rule=${encodeURIComponent(ruleHint)}`;
+    if (demoLab && demoLab.length) out += `&lab=${encodeURIComponent(JSON.stringify(demoLab))}`;
     return out;
-  }, [locale, reloadToken, restartStrategy, src]);
+  }, [locale, reloadToken, restartStrategy, src, ruleHint, demoLab]);
 
   function sendRestart() {
     if (restartStrategy === "reload") {
@@ -104,8 +111,8 @@ export function DemoEmbed({
   const stageWrapperClass =
     wrapperClassName ??
     (orientation === "portrait"
-      ? // 竖屏 demo：手机尺寸限宽居中（过大容器会让画布信箱化、喧宾夺主）；移动端保持同高——原子 demo 含参数面板，压扁会裁掉 HUD
-        "mx-auto w-full max-w-[420px] h-[620px] relative"
+      ? // 竖屏 demo：允许更宽的自适应布局（游戏画面 + 右侧交互面板），避免过窄导致两侧空白
+        "mx-auto w-full max-w-[760px] h-[620px] relative"
       : "min-h-[360px] h-[60vh] w-full sm:h-auto sm:aspect-[4/3] lg:aspect-[16/10] relative");
 
   return (

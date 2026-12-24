@@ -83,5 +83,53 @@
     "player": "射击满足「命中即正义」的即时裁决欲：准星套上、扣下扳机、目标应声倒地——奖惩在毫秒内兑现，是最直给的爽快回路。",
     "ecosystem": "射击是游戏业最大的品类生态位之一：从打靶到 FPS 电竞，命中反馈的精度直接决定产品下限，手感调校能力是团队的核心资产。",
     "transfer": "学会射击，就学会了「反馈精度工程」：判定可信度、弹药节奏、命中反馈的即时爆发——这套对「手感」的精细控制力，会迁移到一切需要「操作有重量感」的玩法上。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入（瞄准/开火）→ 判定（命中/遮挡）→ 反馈（伤害/击退）→ 资源变化（冷却/弹药）→ 新目标",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "pause?",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→pause→gameplay",
+      "gameplay→result"
+    ],
+    "requiredModules": [
+      "core/physics-projectile",
+      "core/audio",
+      "common-ui"
+    ],
+    "dataModel": [
+      "aimDirection",
+      "ammo",
+      "cooldown",
+      "targets",
+      "hitScore"
+    ],
+    "viewStructure": [
+      "瞄准线",
+      "准星",
+      "弹药/冷却 HUD",
+      "命中反馈"
+    ],
+    "executionFlow": [
+      "瞄准并开火",
+      "判定弹药与冷却",
+      "生成弹道/射线",
+      "命中判定",
+      "伤害/击退/计分",
+      "更新弹药与冷却"
+    ],
+    "moduleWiring": "common-ui（瞄准/开火）→ core/physics-projectile（弹道/命中）→ core/audio → 视图更新",
+    "validationFocus": [
+      "命中判定",
+      "遮挡处理",
+      "弹药限制",
+      "冷却节奏"
+    ]
   }
 }

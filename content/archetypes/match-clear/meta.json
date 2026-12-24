@@ -101,5 +101,53 @@
     "player": "消除满足的是人对「闭合」的本能需求——把混乱的盘面变整齐，每一次消除都是一次确定的、即时的小胜利。规则一眼可懂、反馈立竿见影，让它成为全年龄、全文化通吃的玩法。",
     "ecosystem": "消除是超休闲/休闲品类里最经得起验证的变现模型之一：极低的上手门槛带来最宽的受众漏斗，关卡化结构天然支持内容持续扩展，步数/体力经济与激励广告严丝合缝。Candy Crush 十余年长青不是偶然。",
     "transfer": "学会消除，就学会了「反馈曲线设计」这门可迁移的手艺——奖励倍率、连锁节奏、难度爬坡，这些旋钮在数值、战斗、放置游戏里会一再出现。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "玩家选一步（交换两个方块）→ 判断这一步有没有凑齐 3 个以上 → 有就消除、掉落、补新方块，并继续看看是否连锁 → 没有就当没操作过 → 棋盘稳定后检查还有没有能走的一步，没有就重新摆一次 → 轮到玩家下一步。",
+    "states": [
+      "boot",
+      "menu",
+      "level_select?",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（胜利/失败）",
+      "result→gameplay（重试/下一关）"
+    ],
+    "requiredModules": [
+      "core/match-3",
+      "core/audio",
+      "common-ui"
+    ],
+    "dataModel": [
+      "board（网格）",
+      "score",
+      "level",
+      "movesLeft",
+      "comboCount"
+    ],
+    "viewStructure": [
+      "棋盘区",
+      "分数/步数 HUD",
+      "关卡目标",
+      "结果结算"
+    ],
+    "executionFlow": [
+      "交换两个方块",
+      "判定相邻且可交换",
+      "形成 ≥3 匹配则消除计分",
+      "下落补位",
+      "连锁则再次消除",
+      "死局检测，无路则重洗"
+    ],
+    "moduleWiring": "common-ui（输入）→ core/match-3（匹配/消除/补位/死局）→ core/audio（音效）→ 视图更新",
+    "validationFocus": [
+      "交换回滚",
+      "连锁顺序",
+      "死局重洗",
+      "合法步数检测"
+    ]
   }
 }

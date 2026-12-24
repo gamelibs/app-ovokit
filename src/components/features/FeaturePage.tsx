@@ -188,7 +188,70 @@ export function FeaturePage({
         </div>
       </SectionShell>
 
-      <SectionShell id="combos" title={`③ ${t("combosVariants")}`}>
+      {spec.mechanism || spec.executionFlow || spec.demoLab ? (
+        <SectionShell id="mechanism" title={`③ ${t("featureMechanismTitle")}`}>
+          <div className="grid gap-3 text-sm text-ink-light">
+            {spec.mechanism ? (
+              <div className="sketch-border bg-paper-warm/60 p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("featureMechanism")}</div>
+                <p className="mt-1 leading-relaxed">{spec.mechanism}</p>
+                {spec.loopImpact ? <p className="mt-2 leading-relaxed"><span className="font-semibold">{t("featureLoopImpact")}：</span>{spec.loopImpact}</p> : null}
+              </div>
+            ) : null}
+            {spec.executionFlow ? (
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("featureExecutionFlow")}</div>
+                <ol className="mt-2 grid gap-2">
+                  {spec.executionFlow.map((step, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-highlight-green/25 text-xs font-semibold text-ink">{i + 1}</span>
+                      <span className="leading-relaxed">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {spec.relatedArchetypes?.length || spec.relatedPatterns?.length ? (
+                <div className="sketch-border bg-paper p-3">
+                  <div className="text-xs font-semibold text-ink-muted font-kalam">{t("featureRelated")}</div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {(spec.relatedArchetypes || []).map((x) => <span key={x} className="rounded-full bg-highlight-green/15 px-2 py-0.5 text-xs">{x}</span>)}
+                    {(spec.relatedPatterns || []).map((x) => <span key={x} className="rounded-full bg-highlight-green/25 px-2 py-0.5 text-xs">{x}</span>)}
+                  </div>
+                </div>
+              ) : null}
+              {spec.notSuitableFor || spec.commonMistakes?.length ? (
+                <div className="sketch-border bg-paper p-3">
+                  <div className="text-xs font-semibold text-ink-muted font-kalam">{t("featureNotSuitable")}</div>
+                  {spec.notSuitableFor ? <p className="mt-1 text-xs leading-relaxed">{spec.notSuitableFor}</p> : null}
+                  {spec.commonMistakes?.length ? (
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-xs">
+                      {spec.commonMistakes.map((x) => <li key={x}>{x}</li>)}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+            {spec.demoLab?.length ? (
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("featureDemoLab")}</div>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {spec.demoLab.map((lab) => (
+                    <div key={lab.title} className="rounded-lg sketch-border bg-paper-warm/60 p-2.5">
+                      <div className="font-semibold text-ink">{lab.title}</div>
+                      <div className="mt-0.5 text-xs text-ink-light"><span className="font-semibold">{t("demoLabAction")}</span>{lab.action}</div>
+                      <div className="mt-0.5 text-xs text-ink-light"><span className="font-semibold">{t("demoLabObserve")}</span>{lab.observe}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </SectionShell>
+      ) : null}
+
+      <SectionShell id="combos" title={`④ ${t("combosVariants")}`}>
         <div className="grid gap-3 lg:grid-cols-3">
           {spec.combos.map((c) => (
             <div key={c.formula} className="sketch-border bg-paper sketch-shadow-sm p-3 text-sm">
@@ -202,7 +265,7 @@ export function FeaturePage({
       <section id="advanced" className="scroll-mt-24 sketch-card p-4 shadow-sm">
         <details className="group">
           <summary className="cursor-pointer list-none text-base font-semibold text-ink font-kalam">
-            ④ {t("advancedAlgo")}
+            ⑤ {t("advancedAlgo")}
             <span className="ml-2 text-xs font-semibold text-ink-muted group-open:hidden font-kalam">{t("clickExpand")}</span>
           </summary>
           <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_minmax(280px,34%)] lg:items-start">

@@ -80,5 +80,51 @@
     "player": "躲避满足的是人对「惊险」的安全渴求——子弹擦身而过却没死，大脑把这份惊吓原样兑换成快感。判定宽容度与近失奖励把这种瞬间批量制造出来，让玩家在「我差点死了」和「我居然没死」之间反复获得小剂量的胜利。",
     "ecosystem": "弹幕与躲避是动作品类里门槛最低的形态之一：一根手指就能玩，十秒一局，天然适配碎片时间与短视频传播。",
     "transfer": "学会躲避，就学会了「压力曲线」与「宽容度工程」——密度爬坡、判定圈缩放、预警提前量，这套旋钮在跑酷、射击、Boss 战里会反复用到。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入（移动/闪避）→ 预测（读预警）→ 判定（命中/擦边）→ 反馈（受击/存活）→ 压力变化 → 新输入",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（存活/受击失败）"
+    ],
+    "requiredModules": [
+      "core/runner 或 core/platformer",
+      "core/audio",
+      "common-ui"
+    ],
+    "dataModel": [
+      "playerPos",
+      "speed",
+      "hazards",
+      "survivalTime",
+      "health"
+    ],
+    "viewStructure": [
+      "玩家角色",
+      "危险物",
+      "预警指示",
+      "存活时间/生命 HUD"
+    ],
+    "executionFlow": [
+      "移动/闪避",
+      "碰撞判定",
+      "受击则扣血/失败",
+      "存活则继续",
+      "生成新危险与预警",
+      "压力/速度递增"
+    ],
+    "moduleWiring": "common-ui（移动）→ core/runner/platformer（碰撞/生成）→ core/audio → 视图更新",
+    "validationFocus": [
+      "碰撞判定",
+      "预警可读性",
+      "难度递增",
+      "受击反馈"
+    ]
   }
 }

@@ -1,0 +1,247 @@
+{
+  "ledger": "gameslog-site 接入对账单（站点侧唯一真相源）",
+  "version": "1.0.0",
+  "updated": "2026-11-02",
+  "principle": "站点可脱离管理系统独立发帖运营；本账记录站点从创建到发布的全部操作、事件与接口。外部系统（ovo_system 内容生产线编排端）按本账对接，两边账完全对齐后才允许通信交互。本文件变更必须 bump version 并同步 docsys 手册《对外接入对账单》篇。",
+  "identity": {
+    "siteRef": "becf127c-e6b3-44c1-9ea2-2939ad5583a1",
+    "siteName": "gameslog-site（app-gameslog）",
+    "prodDomain": "gameslog.top",
+    "localDevUrl": "http://127.0.0.1:19600",
+    "modEntry": "/mod"
+  },
+  "eventContract": {
+    "direction": "站点 → 外部编排端（单向回写；外部系统禁止反向写站点内容）",
+    "emitter": "src/lib/site-events.ts :: emitSiteEvent(type, ref, payload)",
+    "transport": "HTTPS webhook，fire-and-forget（AbortSignal 3s 超时；失败仅 console.warn，不阻断站点操作，不重试不缓冲）",
+    "configEnv": {
+      "OVO_PIPELINE_EVENTS_URL": "编排端汇入端点（缺省 = 推送关闭）",
+      "OVO_PIPELINE_EVENTS_SECRET": "HMAC 共享密钥，与编排端渠道 capabilities.eventSecret 一致",
+      "OVO_PIPELINE_EVENTS_SOURCE": "本站点注册表 id（= identity.siteRef）"
+    },
+    "envelope": {
+      "eventId": "string，UUID，幂等去重键，生成后不可变",
+      "type": "string，白名单见 operations[].event.type",
+      "occurredAt": "ISO-8601 UTC",
+      "source": "= identity.siteRef",
+      "ref": "= slug（事件对象引用）",
+      "payload": "摘要级字段（slug/title/url/published/channelId），禁止携带正文与封面二进制"
+    },
+    "signature": {
+      "header": "x-ovo-signature: sha256=<hex>",
+      "plain": "${eventId}.${type}.${ref}.${occurredAt}",
+      "algo": "HMAC-SHA256(secret=OVO_PIPELINE_EVENTS_SECRET, plain)"
+    },
+    "idempotency": "接收端按 eventId 去重；站点不保证 at-least-once 之外的语义，重放由接收端幂等吸收"
+  },
+  "stateLedger": {
+    "published": "meta.json 的 published 字段 = 发布事实唯一真相（true=列表/sitemap 可见，false=草稿）",
+    "contentFiles": "content/plays/{slug}/{meta.json, article.mdx} = 帖子内容真相",
+    "demo": "meta.json demo.iframeSrc 指向 public/embed/plays/{slug}/ 自包含静态包（无 = demo 为空对象）",
+    "stats": "meta.json stats.{views,likes} 由统计通道写，人工操作不触碰",
+    "ordering": "同一 slug 的事件流按 occurredAt 排序回放即得该帖全生命周期"
+  },
+  "operations": [
+    {
+      "op": "创建帖子",
+      "route": "POST /api/mod/plays",
+      "auth": "MOD_COOKIE（HMAC-SHA256 签名 Cookie）",
+      "conditions": "slug 安全校验 ^[a-z0-9]+(?:-[a-z0-9]+)*$；目录已存在且未 overwrite → 409",
+      "writes": "content/plays/{slug}/meta.json + article.mdx；封面/视频落 public/plays/{slug}/",
+      "event": {
+        "type": "post.created",
+        "payload": [
+          "slug",
+          "title",
+          "url=/play/{slug}",
+          "published"
+        ]
+      },
+      "status": "已接入（v1.6）"
+    },
+    {
+      "op": "修改帖子（覆盖）",
+      "route": "POST /api/mod/plays（overwrite=true）",
+      "auth": "MOD_COOKIE",
+      "conditions": "目录已存在且 overwrite=true；封面可换（dataUrl ≤2MB / 文件 ≤5MB）",
+      "writes": "覆盖 meta.json / article.mdx / 封面资产",
+      "event": {
+        "type": "post.updated",
+        "payload": [
+          "slug",
+          "title",
+          "url",
+          "published"
+        ]
+      },
+      "status": "已接入（v1.6）"
+    },
+    {
+      "op": "发布 / 下架",
+      "route": "POST /api/mod/plays/publish",
+      "auth": "MOD_COOKIE",
+      "body": "{ slug, published: boolean }",
+      "writes": "仅改写 meta.json 的 published 字段",
+      "events": [
+        {
+          "type": "post.published",
+          "payload": [
+            "slug",
+            "title",
+            "url",
+            "published=true"
+          ]
+        },
+        {
+          "type": "post.unpublished",
+          "payload": [
+            "slug",
+            "title",
+            "url",
+            "published=false"
+          ]
+        }
+      ],
+      "status": "已接入（v1.6）"
+    },
+    {
+      "op": "删除帖子",
+      "route": "POST /api/mod/plays/delete",
+      "auth": "MOD_COOKIE",
+      "body": "{ slug }",
+      "writes": "删除 content/plays/{slug}/ 与 public/plays/{slug}/；清理浏览统计记录",
+      "event": {
+        "type": "post.deleted",
+        "payload": [
+          "slug"
+        ]
+      },
+      "status": "已接入（v1.6）"
+    },
+    {
+      "op": "封面重生成",
+      "route": "POST /api/mod/regen-cover",
+      "auth": "MOD_COOKIE",
+      "writes": "public/plays/{slug}/ 封面资产替换",
+      "event": {
+        "type": "cover.regenerated",
+        "payload": [
+          "slug",
+          "url"
+        ]
+      },
+      "status": "待接入（v1.1）"
+    },
+    {
+      "op": "平台游戏批量导入",
+      "route": "POST /api/mod/import-platform-games",
+      "auth": "MOD_COOKIE",
+      "writes": "批量写入 content/plays/",
+      "event": {
+        "type": "post.imported",
+        "payload": [
+          "slugs[]",
+          "source=platform"
+        ]
+      },
+      "status": "待接入（v1.1）"
+    },
+    {
+      "op": "支柱页管理（母型/模式/特征/实现特征 创建与编辑）",
+      "route": "src/app/api/mod/{archetypes,patterns,features,implementation-traits}/*",
+      "auth": "MOD_COOKIE",
+      "writes": "content/{archetypes,patterns,features,implementation-traits}/",
+      "event": {
+        "type": "pillar.upserted",
+        "payload": [
+          "kind",
+          "key",
+          "lang"
+        ]
+      },
+      "status": "待接入（v1.1，编排端支柱管理另行对齐）"
+    }
+  ],
+  "interfaces": {
+    "note": "对外（编排端/第三方）可调用的站点接口面；全部需 MOD_COOKIE 鉴权，外部系统经委派深链让版主在站点内操作，不暴露服务间调用密钥",
+    "write": [
+      {
+        "method": "POST",
+        "path": "/api/mod/plays",
+        "用途": "创建/覆盖帖子（multipart 或 JSON）"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mod/plays/publish",
+        "用途": "发布/下架切换"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mod/plays/delete",
+        "用途": "删除帖子"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mod/regen-cover",
+        "用途": "封面重生成"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mod/import-platform-games",
+        "用途": "平台游戏导入"
+      }
+    ],
+    "delegation": [
+      {
+        "page": "/mod/new",
+        "用途": "新建帖子表单（编排端可深链引导）"
+      },
+      {
+        "page": "/mod/edit/{slug}?from={returnUrl}",
+        "用途": "编辑帖子；from 校验 http(s) 后显示「返回内容生产 →」"
+      },
+      {
+        "page": "/mod/cases",
+        "用途": "案例管理视图"
+      },
+      {
+        "page": "/mod/tools",
+        "用途": "工具面板"
+      }
+    ],
+    "read": [
+      {
+        "说明": "站点暂无对外内容查询 JSON API；外部系统经事件回写 + 文件系统/存量审查对账获取状态",
+        "status": "缺口（v1.1 评估 GET /api/mod/plays 列表接口）"
+      }
+    ]
+  },
+  "alignment": {
+    "ovoSystemEndpoint": "POST {gateway}/api/content-pipeline/site-events",
+    "matched": "编排端 ingestSiteEvent 白名单与本账 operations[].event.type 逐条一致（post.created/updated/published/unpublished/deleted，v1.6 实测双向通过）",
+    "rule": "新增/变更事件必须先改本账（bump version）→ 改站点代码 → 再改编排端；禁止编排端先行"
+  },
+  "authorityNote": "人读权威全文 = docsys 手册篇《对外对接规范 · 接口契约与事件契约》（docsys/content/gameslog-site/engineering/integration-ledger.md）；本 JSON 为机读索引，不重复字段级契约。",
+  "spec": {
+    "doc": "doc/integration-spec.v1.md",
+    "manual": "docsys/content/gameslog-site/engineering/integration-ledger.md",
+    "version": "1.0.0"
+  },
+  "errorCodes": {
+    "200": "成功 JSON",
+    "400": "参数/校验失败 纯文本",
+    "401": "未鉴权/签名失败 纯文本",
+    "404": "对象不存在 纯文本",
+    "409": "slug 已存在且未 overwrite 纯文本",
+    "429": "登录限流 带 Retry-After",
+    "500": "环境错误 纯文本"
+  },
+  "signatureTestVector": {
+    "secret": "gameslog-site-events-v1-9f3a2c71d8e54b6a",
+    "eventId": "evt-test-0001",
+    "type": "post.published",
+    "ref": "demo-slug",
+    "occurredAt": "2026-11-02T00:00:00.000Z",
+    "expected": "sha256=81c3fc32eaa506352249a1f6b4ec294b14f62896c51a6af1c67d980b2be74714"
+  }
+}

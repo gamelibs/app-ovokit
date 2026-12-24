@@ -36,6 +36,19 @@ export type ArchetypeValueNotes = {
   transfer: string;
 };
 
+/** gameplay 规则规格：把「状态壳」与「玩法核」分开，讲清规则执行结构 */
+export type ArchetypeGameplaySpec = {
+  coreLoop: string;
+  states: string[];
+  coreTransitions: string[];
+  requiredModules: string[];
+  dataModel: string[];
+  viewStructure: string[];
+  executionFlow: string[];
+  moduleWiring: string;
+  validationFocus: string[];
+};
+
 export type ArchetypeSpec = {
   key: PlayArchetypeKey;
   name: string;
@@ -61,6 +74,8 @@ export type ArchetypeSpec = {
   designNotes?: string[];
   /** 玩法价值三维（玩家/生态/迁移）；缺省不渲染 */
   value?: ArchetypeValueNotes;
+  /** gameplay 规则规格（执行流/模块/数据/视图）；缺省不渲染 */
+  gameplaySpec?: ArchetypeGameplaySpec;
   /** en 请求回退中文内容时标记 true（页面据此展示「暂未翻译」提示） */
   untranslated?: boolean;
 };

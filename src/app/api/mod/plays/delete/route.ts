@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { MOD_COOKIE, isModeratorCookieValue } from "@/lib/mod/auth";
+import { emitSiteEvent } from "@/lib/site-events";
 import { deletePlayStats } from "@/lib/content/views";
 
 function playsRootDir() {
@@ -42,6 +43,9 @@ export async function POST(req: Request) {
 
   // Delete stats record
   await deletePlayStats(slug);
+
+  // v1.3 站点对接契约：回写内容生产线编排端（fire-and-forget，不阻断）
+  emitSiteEvent("post.deleted", slug, { slug });
 
   return NextResponse.json({ ok: true });
 }

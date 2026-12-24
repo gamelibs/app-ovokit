@@ -88,12 +88,21 @@
       '    <div class="ac-stage"><canvas></canvas>' +
       '      <div class="ac-overlay"><div class="ac-overlay-text"></div><button class="ac-start" type="button">' + T('start') + '</button></div>' +
       '    </div>' +
-      '    <div class="ac-hud"></div>' +
-      '    <div class="ac-toggles"></div>' +
       '  </div>' +
       '  <aside class="ac-side">' +
-      '    <div class="ac-obj"></div>' +
-      '    <div class="ac-params"></div>' +
+      '    <details class="ac-mobile-collapse" open>' +
+      '      <summary class="ac-collapse-summary">交互控制</summary>' +
+      '      <div class="ac-tabs" role="tablist">' +
+      '        <button class="ac-tab active" data-tab="params" type="button">属性</button>' +
+      '        <button class="ac-tab" data-tab="lab" type="button">测试</button>' +
+      '      </div>' +
+      '      <div class="ac-tabpane ac-pane-params">' +
+      '        <div class="ac-hud"></div>' +
+      '        <div class="ac-params"></div>' +
+      '        <div class="ac-toggles"></div>' +
+      '      </div>' +
+      '      <div class="ac-tabpane ac-pane-lab" hidden></div>' +
+      '    </details>' +
       '  </aside>' +
       '</div>';
     injectStyle(root);
@@ -105,8 +114,43 @@
     var overlayText = root.querySelector('.ac-overlay-text');
     var hud = root.querySelector('.ac-hud');
     var paramsBox = root.querySelector('.ac-params');
-    root.querySelector('.ac-title').textContent = cfg.title || '';
-    root.querySelector('.ac-obj').textContent = cfg.objective || '';
+    // 规则/实验内容从 URL 注入（文章页通过 query 传入，demo 不硬编码）
+    var qs = new URLSearchParams(window.location.search);
+    var ruleHint = qs.get('rule') || '';
+    var labData = [];
+    try { labData = JSON.parse(qs.get('lab') || '[]'); } catch (e) { labData = []; }
+    var labPane = root.querySelector('.ac-pane-lab');
+    // 测试页签 = 规则说明 + 实验指导（合并展示）
+    var labHtml = '';
+    if (cfg.objective) labHtml += '<div class="ac-obj"></div>';
+    if (ruleHint) labHtml += '<div class="ac-rulehint"></div>';
+    if (labData.length) {
+      labHtml += labData.map(function () {
+        return '<div class="ac-lab-card"><div class="ac-lab-title"></div><div class="ac-lab-action"></div><div class="ac-lab-observe"></div></div>';
+      }).join('');
+    }
+    if (!labHtml) labHtml = '<div class="ac-lab-empty">暂无测试指导</div>';
+    labPane.innerHTML = labHtml;
+    if (cfg.objective) labPane.querySelector('.ac-obj').textContent = cfg.objective;
+    if (ruleHint) labPane.querySelector('.ac-rulehint').textContent = ruleHint;
+    Array.from(labPane.querySelectorAll('.ac-lab-card')).forEach(function (el, i) {
+      el.querySelector('.ac-lab-title').textContent = labData[i].title || '';
+      el.querySelector('.ac-lab-action').textContent = '操作：' + (labData[i].action || '');
+      el.querySelector('.ac-lab-observe').textContent = '观察：' + (labData[i].observe || '');
+    });
+    // 页签切换
+    root.querySelectorAll('.ac-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        root.querySelectorAll('.ac-tab').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var tab = btn.getAttribute('data-tab');
+        root.querySelectorAll('.ac-tabpane').forEach(function (p) { p.hidden = true; });
+        root.querySelector('.ac-pane-' + tab).hidden = false;
+      });
+    });
+    // 移动端（demo 自身宽度 <380px）默认折叠交互面板，桌面展开
+    var collapse = root.querySelector('.ac-mobile-collapse');
+    if (collapse && document.documentElement.clientWidth < 380) collapse.open = false;
 
     // ---- 游戏对象 ----
     // rand 委托：默认 Math.random；fixedSeed 开关勾选时（且 demo 声明 seedable）换 mulberry32 固定种子
@@ -282,7 +326,7 @@
       '.ac-wrap{display:flex;gap:12px;max-width:760px;margin:0 auto;padding:8px;box-sizing:border-box;user-select:none}' +
       '.ac-main{flex:1 1 auto;min-width:0}' +
       '.ac-side{flex:0 0 190px;display:flex;flex-direction:column;gap:8px}' +
-      '@media (max-width:600px){.ac-wrap{flex-direction:column}.ac-side{flex:0 0 auto;order:-1;flex-direction:column}}' +
+      '@media (max-width:360px){.ac-wrap{flex-direction:column}.ac-side{flex:0 0 auto;order:-1;flex-direction:column}}' +
       '.ac-head{display:flex;justify-content:space-between;align-items:center}' +
       '.ac-title{font-size:20px;font-weight:700;color:' + INK + '}' +
       '.ac-obj{font-size:14px;color:#666;line-height:1.5}' +
@@ -300,7 +344,19 @@
       '.ac-param input[type=range]{width:100%;height:28px;accent-color:#d97706;cursor:pointer}' +
       '.ac-toggles{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:2px 0}' +
       '.ac-toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:#555;cursor:pointer;user-select:none}' +
-      '.ac-toggle input{accent-color:#d97706;width:16px;height:16px;cursor:pointer}';
+      '.ac-toggle input{accent-color:#d97706;width:16px;height:16px;cursor:pointer}' +
+      /* 页签式交互面板：属性/规则/实验共用同一侧栏区域 */
+      '.ac-tabs{display:flex;gap:4px;margin-bottom:6px}' +
+      '.ac-tab{flex:1;font-size:13px;padding:5px 6px;min-height:32px;min-width:0;background:' + PAPER + ';border:2px solid ' + INK + ';border-radius:8px 3px 8px 3px;cursor:pointer}' +
+      '.ac-tab.active{background:' + YELLOW + ';font-weight:700}' +
+      '.ac-tabpane{font-size:13px;line-height:1.5;max-height:460px;overflow-y:auto;padding-right:4px}' +
+      '.ac-rulehint{margin-top:8px;padding:8px;background:rgba(255,218,106,.25);border:1.5px solid ' + INK + ';border-radius:8px 3px 8px 3px}' +
+      '.ac-lab-card{padding:8px;margin-bottom:8px;border:1.5px solid ' + INK + ';border-radius:8px 3px 8px 3px;background:rgba(255,255,255,.4)}' +
+      '.ac-lab-title{font-weight:700;margin-bottom:4px}' +
+      '.ac-lab-action,.ac-lab-observe{font-size:12px;color:#555;margin-top:2px}' +
+      '.ac-lab-empty{color:#888;font-size:12px}' +
+      '.ac-collapse-summary{display:none;font-weight:700;font-size:14px;cursor:pointer;padding:6px 0}' +
+      '@media (max-width:600px){.ac-mobile-collapse .ac-collapse-summary{display:block}.ac-mobile-collapse:not([open]) .ac-tabs,.ac-mobile-collapse:not([open]) .ac-tabpane{display:none}}';
     document.head.appendChild(s);
   }
 

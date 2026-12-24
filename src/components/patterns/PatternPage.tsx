@@ -289,38 +289,16 @@ export function PatternPage({
       </nav>
 
       <SectionShell id="demo" title={t("demoInstant")}>
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
-          {/* 左：可玩 demo */}
-          <div className="overflow-hidden sketch-border bg-paper sketch-shadow-sm p-3">
-            <DemoEmbed
-            title={`${spec.name} Demo`}
-            src={getDemoSrc("pattern", spec.key) ?? ""}
-            controls="toolbar"
-            showRestart
-            restartStrategy="postMessage"
-            orientation="portrait"
-          />
-          </div>
-          {/* 右：规则说明 */}
-          <div className="sketch-border bg-paper sketch-shadow-sm-warm p-3 text-sm text-ink-light">
-            <div className="text-xs font-semibold text-ink-muted font-kalam">{t("ruleHint")}</div>
-            <div className="mt-1 font-medium">{spec.systemLoopHint}</div>
-            <div className="mt-3 space-y-3 border-t border-ink-faint pt-3">
-              <div>
-                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("concept")}</div>
-                <p className="mt-1 leading-relaxed">{spec.concept}</p>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("role")}</div>
-                <p className="mt-1 leading-relaxed">{spec.role}</p>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("significance")}</div>
-                <p className="mt-1 leading-relaxed">{spec.significance}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <DemoEmbed
+          title={`${spec.name} Demo`}
+          src={getDemoSrc("pattern", spec.key) ?? ""}
+          controls="none"
+          showRestart={false}
+          restartStrategy="postMessage"
+          orientation="portrait"
+          ruleHint={spec.systemLoopHint}
+          demoLab={spec.demoLab ?? []}
+        />
       </SectionShell>
 
       <SectionShell id="breakdown" title={t("breakdownPattern")}>
@@ -366,6 +344,48 @@ export function PatternPage({
           </div>
         </div>
       </SectionShell>
+
+      {spec.gameplaySpec ? (
+        <SectionShell id="loop-spec" title={t("gameplaySpecTitle")}>
+          <div className="grid gap-3 text-sm text-ink-light">
+            <div className="sketch-border bg-paper p-3">
+              <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayExecutionFlow")}</div>
+              <ol className="mt-2 grid gap-2">
+                {spec.gameplaySpec.executionFlow.map((step, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-highlight-green/25 text-xs font-semibold text-ink">{i + 1}</span>
+                    <span className="leading-relaxed">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="sketch-border bg-paper p-3">
+              <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayModuleWiring")}</div>
+              <p className="mt-1 font-mono text-xs leading-relaxed">{spec.gameplaySpec.moduleWiring}</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayDataModel")}</div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {spec.gameplaySpec.dataModel.map((x) => <span key={x} className="rounded-full bg-highlight-green/15 px-2 py-0.5 text-xs">{x}</span>)}
+                </div>
+              </div>
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayViewStructure")}</div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {spec.gameplaySpec.viewStructure.map((x) => <span key={x} className="rounded-full bg-highlight-green/15 px-2 py-0.5 text-xs">{x}</span>)}
+                </div>
+              </div>
+              <div className="sketch-border bg-paper p-3">
+                <div className="text-xs font-semibold text-ink-muted font-kalam">{t("gameplayValidationFocus")}</div>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs">
+                  {spec.gameplaySpec.validationFocus.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </SectionShell>
+      ) : null}
 
       <SectionShell id="combos" title={t("combosVariants")}>
         <div className="grid gap-3 lg:grid-cols-3">

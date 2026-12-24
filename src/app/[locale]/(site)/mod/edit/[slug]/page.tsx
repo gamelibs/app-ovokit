@@ -7,8 +7,10 @@ import { listPatternSpecs } from "@/lib/patterns/spec";
 
 export default async function ModEditPlayPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   const ok = await isModerator();
   if (!ok) {
@@ -31,6 +33,9 @@ export default async function ModEditPlayPage({
   }
 
   const { slug } = await params;
+  const { from } = await searchParams;
+  // 内容生产线深链回跳：仅允许 http(s) 目标，且仅版主可见本页，开放重定向风险可忽略
+  const returnUrl = from && /^https?:\/\//.test(from) ? from : null;
   const play = await getPlayBySlug(slug);
   if (!play) notFound();
 
@@ -45,12 +50,21 @@ export default async function ModEditPlayPage({
               的内容。
             </p>
           </div>
-          <Link
-            href="/mod"
-            className="shrink-0 sketch-button sketch-button-secondary text-sm"
-          >
-            ← 返回内容管理
-          </Link>
+          {returnUrl ? (
+            <a
+              href={returnUrl}
+              className="shrink-0 sketch-button text-sm"
+            >
+              返回内容生产 →
+            </a>
+          ) : (
+            <Link
+              href="/mod"
+              className="shrink-0 sketch-button sketch-button-secondary text-sm"
+            >
+              ← 返回内容管理
+            </Link>
+          )}
         </div>
       </div>
       <div className="mt-6">

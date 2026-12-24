@@ -80,5 +80,50 @@
     "player": "模拟满足「造物主视角」的掌控欲：你不扮演谁，你设定规则，然后看世界自己长出来——理解系统比赢下战斗更上头。",
     "ecosystem": "模拟是「系统思维」的稀缺训练场：城市建造、经营模拟让玩家在安全的沙盒里亲手体验因果链与涌现，这种能力会溢出到真实世界的决策里。它也因此是教育化、严肃游戏最常栖身的生态位。",
     "transfer": "学会模拟，就学会了「变量与反馈回路」的系统设计——更新规则、传导延迟、稳态边界，这套思维可以直接搬进经济系统、生态平衡乃至产品增长模型。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入（参数/策略）→ 演化（规则更新）→ 观测（指标变化）→ 判定（达成/失败）→ 调整 → 新输入",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（目标达成/崩溃）"
+    ],
+    "requiredModules": [
+      "core/simulation（待建）",
+      "common-ui",
+      "core/audio"
+    ],
+    "dataModel": [
+      "variables",
+      "tick",
+      "metrics",
+      "target",
+      "history"
+    ],
+    "viewStructure": [
+      "参数面板",
+      "指标图表",
+      "演化过程",
+      "结果判定"
+    ],
+    "executionFlow": [
+      "设置参数/策略",
+      "按规则演化",
+      "更新指标与历史",
+      "目标达成判定",
+      "成功反馈或继续调整"
+    ],
+    "moduleWiring": "common-ui（参数）→ core/simulation（演化/指标）→ core/audio → 视图更新",
+    "validationFocus": [
+      "变量演化正确",
+      "指标准确",
+      "达成判定",
+      "历史记录"
+    ]
   }
 }

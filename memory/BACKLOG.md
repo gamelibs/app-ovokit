@@ -55,6 +55,14 @@
 
 ## Todo
 
+### 文档建设（docsys）
+
+- [ ] **gameslog-site 手册逐篇查验定稿** <!-- task:id=docsys-001 priority:P1 category:docs -->
+  - 位置：`docsys/content/gameslog-site/`（项目手册 5 组 9 篇）
+  - 状态：**9/9 篇全部编写中**（2026-11-02 全部落地，共 8003 字）；docsys-001 写作阶段完成
+  - 待办：站点所有者逐篇查验 → 把通过的篇目 front-matter 状态改为「完成」；查验中发现的字段/事实偏差按实仓修正
+  - 验收：全部篇目「完成」，`node docsys/framework/render.mjs` 构建 9/9
+
 ### 阻塞项（P0 必须）
 
 - [x] **生产服务器 Docker 部署** <!-- task:id=deploy-001 priority:P0 category:engineering -->

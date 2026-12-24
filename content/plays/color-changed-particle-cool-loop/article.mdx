@@ -1,0 +1,33 @@
+# Color-Changed-Particle-Cool-Loop
+
+### 导语
+
+《Master Blender》是一款典型的七彩倒水解谜游戏（Color Sorting Puzzle），属于 `casual-game` 母型下的 `puzzle` 品类。玩家的核心目标是通过点击选择量杯，将同色液体倒入空杯或已有同色液体的量杯中，利用有限的步数和特殊道具（如注满、移除、刷新、打乱）完成关卡清理。这款游戏之所以值得深入拆解，是因为它在一个看似简单的休闲框架下，隐藏着复杂的逻辑判定与状态管理挑战。其技术栈基于 **Cocos Creator 3.8.2**，采用 `html`、`css`、`javascript` 进行开发，并深度结合了 `Cocos Creator cc serialized scenes` 和 `application bundle` 框架，展示了现代 H5 游戏在轻量级引擎下的高性能表现与模块化设计能力。
+
+### 玩法拆解：状态机与核心循环
+
+游戏的运行依托于一个严谨的有限状态机（FSM），包含 `boot`、`menu`、`level_select`、`gameplay`、`paused`、`result` 六个核心状态。其核心循环始于 `boot` 阶段的初始化，通过监听 `boot.ready` 事件触发 `boot-complete` 规则进入主菜单。当玩家点击 `menu.play` 后，流程推进至 `level_select`，此时 `select-level` 规则激活，玩家选定关卡后触发 `level.select` 事件，进而通过 `game.start` 事件进入 `gameplay` 状态。
+
+在 `gameplay` 状态中，核心交互围绕“选择”与“倾倒”展开。玩家点击量杯触发 `cup.select` 事件，系统记录 `selectedCupIndex`；再次点击目标量杯触发 `cup.pour` 事件，此时核心逻辑判定是否允许倾倒。若胜利，触发 `game.next_level` 或 `level-completed` 规则；若失败，则触发 `game.over` 或 `game-fail` 规则，最终均汇入 `enter-result` 规则展示结算界面。暂停功能则由 `game.pause` 和 `game.resume` 事件精确控制 `isPaused` 标志位，确保游戏逻辑的严密性。
+
+### 关键设计点：规则驱动与道具逻辑
+
+本项目的规则系统共包含 18 条核心规则，是驱动游戏行为的关键。除了基础流程规则如 `boot-load`、`menu-init` 外，重点在于 `gameplay` 状态下的互动规则。`select-cup` 规则负责处理 UI 反馈与高亮显示，而 `pour-cups` 规则则是逻辑核心，需校验颜色匹配与容量限制。
+
+特别值得关注的是道具系统的规则设计。游戏引入了四种强力道具，对应 `tool.fillup`（注满）、`tool.remove`（移除）、`tool.refresh`（刷新）、`tool.disturb`（打乱）四个事件及规则。例如，`use-fillup` 规则会将目标量杯液面升至满格，同时消耗对应的道具库存。这些数据的变化严格映射到全局数据键中，如 `toolFillUpLeft`、`toolRemoveLeft` 等，确保状态变更的实时同步与持久化。此外，`iceRemaining` 数据键用于追踪冰块特效或特殊机制的剩余数量，增加了玩法的层次感。
+
+### 数据与模块：复用与创新并存
+
+在模块架构上，项目采用了“核心复用 + 玩法私有”的混合策略。
+
+1.  **common-ui（Reuse）**：作为基础骨架，复用了启动页、菜单、HUD 及结算按钮的事件绑定逻辑。由于所有状态均依赖按钮点击与自动推进，这一模块的复用极大地降低了 UI 层的重复开发成本。
+2.  **core/audio（Reuse）**：音频模块同样被复用，统一管理背景音乐与关键音效。配置 `music_config` 涵盖了 `bgm`、`dianji`（点击）、`daoshui`（倒水）、`shengli`（胜利）、`shibai`（失败）及 `suilie`（碎冰）等音效，通过 `audio.toggle_music` 和 `audio.toggle_sound` 事件实现用户设置的动态响应。
+3.  **water-pour/pour-model（New）**：这是本项目的创新核心。由于注册表中缺乏现成的量杯倒水解谜模型，开发者新建了此私有模块。它封装了液体颜色判定、容量计算、以及上述四种道具的具体执行逻辑。数据层面，它深度依赖 `levelConfig` 获取关卡配置，通过 `cups` 和 `glasses` 数组管理场景实体，并利用 `movesUsed` 与 `parMoves` 对比来计算最终 `score` 与 `stars`（星级）。
+
+### Demo 引导
+
+理论拆解固然重要，但亲手试玩才能体会 `Cocos Creator` 引擎在处理大量粒子特效与实时碰撞判定时的流畅度。我们已部署了该项目的 Beta 预览版本，你可以直观地观察状态机的跳转瞬间与道具触发的视觉反馈。
+
+👉 **立即试玩 Demo**：[点击此处进入预览](/api/v2/projects/cp_1793147344705/preview)
+
+建议重点关注 `gameplay` 阶段中 `cup.pour` 事件触发后的液体动画插值计算，以及 `tool.disturb` 被调用后 `levelConfig` 的重置逻辑，这将帮助你更好地理解“私有玩法模型”在实际项目中的落地方式。

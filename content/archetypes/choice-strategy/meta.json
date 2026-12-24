@@ -88,5 +88,49 @@
     "player": "策略决策满足「命运在我手里」的掌控幻觉：每一回合的选择都可追溯、可复盘——输赢不是运气，是我的判断。",
     "ecosystem": "决策型玩法是内容效率最高的结构：几个选项就能撑起一局深度，卡牌构筑与自走棋证明了它对小团队的友好——机制设计得当，内容成本远低于动作游戏。",
     "transfer": "学会策略决策，就学会了「决策密度」设计：选项差异、信息比例、后果可解释——这套功夫直接平移到 Roguelike 构筑、叙事分支乃至产品定价实验。"
+  },
+  "gameplaySpec": {
+    "coreLoop": "输入（选择）→ 判定（资源是否满足）→ 反馈（收益/惩罚）→ 状态变化（局势更新）→ 新信息 → 新输入",
+    "states": [
+      "boot",
+      "menu",
+      "gameplay",
+      "result"
+    ],
+    "coreTransitions": [
+      "menu→gameplay",
+      "gameplay→result（目标达成/资源耗尽）"
+    ],
+    "requiredModules": [
+      "common-ui",
+      "core/audio",
+      "core/interaction-progress"
+    ],
+    "dataModel": [
+      "choices",
+      "resources",
+      "score",
+      "turn",
+      "outcome"
+    ],
+    "viewStructure": [
+      "选项卡",
+      "资源栏",
+      "局势反馈",
+      "结果说明"
+    ],
+    "executionFlow": [
+      "选择选项",
+      "资源是否满足判定",
+      "扣除资源并结算",
+      "更新局势与新选项"
+    ],
+    "moduleWiring": "common-ui（选择）→ core/interaction-progress（资源/结算）→ core/audio → 视图更新",
+    "validationFocus": [
+      "选项合法性",
+      "资源判定",
+      "反馈明确",
+      "局势正确更新"
+    ]
   }
 }

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { MOD_COOKIE, isModeratorCookieValue } from "@/lib/mod/auth";
+import { emitSiteEvent } from "@/lib/site-events";
 import type { PlayMeta } from "@/lib/content/plays";
 
 function playsRootDir() {
@@ -37,6 +38,14 @@ export async function POST(req: Request) {
 
   meta.published = published;
   await fs.writeFile(metaPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
+
+  // v1.3 站点对接契约：回写内容生产线编排端（fire-and-forget，不阻断）
+  emitSiteEvent(published ? "post.published" : "post.unpublished", slug, {
+    slug,
+    title: meta.title,
+    published,
+    url: `/play/${slug}`,
+  });
 
   return NextResponse.json({ ok: true, slug, published });
 }

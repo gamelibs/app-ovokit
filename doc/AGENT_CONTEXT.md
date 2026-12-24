@@ -6,6 +6,11 @@
 
 - `doc/deploy-运行说明.md`：生产服务器 deploy.sh 用法、子命令、「无法启动」排查表（5 类报错对号入座）、分支防呆（服务器必须检出 `deploy/gameslog.top`）、Cloudflare 缓存、GH Actions 自动链路状态。涉及部署/上线话题先读它。
 
+## 站点手册（docsys 帮助系统）
+
+- `docsys/GUIDE.md`：框架用法（`node docsys/framework/render.mjs` 构建到 `docsys/dist/`；`node docsys/framework/serve.mjs 8892` 预览，8891 被 ovo_system 占用）。
+- `docsys/content/gameslog-site/manifest.json`：项目手册结构（5 组 9 篇：总览/架构与代码/内容体系/写作与风格/工程与部署）。涉及「站点结构/代码架构/字段口径/风格禁项」先查手册；9 篇全部编写中可读；通过查验的篇目会把 front-matter 状态改为「完成」。
+
 ## 一句话定位
 
 OVO 是一个 Next.js（App Router）+ 本地内容文件（`content/*`）驱动的“玩法技术实现分享站”MVP，并带一个 Fastify 算法/Demo 后端（`server/*`）。
